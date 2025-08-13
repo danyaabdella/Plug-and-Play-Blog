@@ -5,9 +5,9 @@ import { ToastProvider, ToastViewport } from '@/components/ui/toast'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.dev',
+  title: 'Blog',
+  description: 'admin Plug and Play',
+  generator: '',
 }
 
 export default function RootLayout({
