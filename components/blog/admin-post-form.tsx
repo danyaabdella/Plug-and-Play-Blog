@@ -1,3 +1,4 @@
+
 "use client"
 
 import type React from "react"
@@ -10,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
-import { demoAddPost } from "@/lib/blog/demo-store"
+import { supabase } from "@/lib/supabaseClient"
 
 export interface AdminPostFormProps {
   defaultCategory?: BlogCategory
@@ -26,6 +27,9 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
   const [cover, setCover] = useState("")
   const [author, setAuthor] = useState("")
   const [tags, setTags] = useState("")
+  const [seoTitle, setSeoTitle] = useState("")
+  const [seoDescription, setSeoDescription] = useState("")
+  const [seoKeywords, setSeoKeywords] = useState("")
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
 
@@ -33,7 +37,7 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
     e.preventDefault()
     setLoading(true)
     try {
-      demoAddPost({
+      const { error } = await supabase().from("posts").insert({
         title,
         excerpt: excerpt || null,
         content,
@@ -46,17 +50,31 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
               .split(",")
               .map((t) => t.trim())
               .filter(Boolean)
+              .join(",")
           : null,
+        seo_metadata: {
+          title: seoTitle || null,
+          description: seoDescription || null,
+          keywords: seoKeywords
+            ? seoKeywords
+                .split(",")
+                .map((k) => k.trim())
+                .filter(Boolean)
+            : null,
+        },
         published_at: status === "published" ? new Date().toISOString() : null,
-        metadata: null,
       })
-      toast({ title: "Post created (demo)", description: "This is demo data only." })
+      if (error) throw error
+      toast({ title: "Post created" })
       setTitle("")
       setExcerpt("")
       setContent("")
       setCover("")
       setAuthor("")
       setTags("")
+      setSeoTitle("")
+      setSeoDescription("")
+      setSeoKeywords("")
       props.onCreated?.()
     } catch (err: any) {
       toast({ variant: "destructive", title: "Error", description: err.message ?? "Failed to create post" })
@@ -66,11 +84,11 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
   }
 
   return (
-    <Card>
-      <CardHeader>
+    <Card >
+      {/* <CardHeader>
         <CardTitle>Create Post</CardTitle>
-      </CardHeader>
-      <CardContent>
+      </CardHeader> */}
+      <CardContent className="max-w-2xl max-h-[60vh] overflow-y-auto">
         <form onSubmit={handleSubmit} className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="title">Title</Label>
@@ -79,15 +97,15 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
 
           <div className="grid gap-2">
             <Label htmlFor="excerpt">Excerpt</Label>
-            <Textarea id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} />
+            <Textarea id="excerpt" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} rows={2} maxLength={200} />
           </div>
 
           <div className="grid gap-2">
             <Label htmlFor="content">Content (HTML)</Label>
-            <Textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} rows={8} required />
+            <Textarea id="content" value={content} onChange={(e) => setContent(e.target.value)} rows={6} maxLength={1000} style={{ resize: "vertical", maxHeight: "300px" }} required />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid gap-4 sm:grid-cols-3 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="category">Category</Label>
               <Select value={category} onValueChange={(v) => setCategory(v as BlogCategory)}>
@@ -123,7 +141,7 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="cover">Cover Image URL</Label>
               <Input id="cover" value={cover} onChange={(e) => setCover(e.target.value)} placeholder="https://..." />
@@ -139,9 +157,30 @@ export function AdminPostForm(props: AdminPostFormProps = { defaultCategory: "an
             </div>
           </div>
 
+          <div className="grid gap-4">
+            <h3 className="font-semibold">SEO Metadata</h3>
+            <div className="grid gap-2">
+              <Label htmlFor="seo_title">SEO Title</Label>
+              <Input id="seo_title" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Optional" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="seo_description">SEO Description</Label>
+              <Textarea id="seo_description" value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} rows={3} maxLength={160} style={{ resize: "vertical", maxHeight: "200px" }} placeholder="Optional" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="seo_keywords">SEO Keywords (comma-separated)</Label>
+              <Input
+                id="seo_keywords"
+                value={seoKeywords}
+                onChange={(e) => setSeoKeywords(e.target.value)}
+                placeholder="keyword1, keyword2"
+              />
+            </div>
+          </div>
+
           <div className="flex justify-end">
             <Button type="submit" className="bg-rose-600 hover:bg-rose-700" disabled={loading}>
-              {loading ? "Saving..." : "Save (Demo)"}
+              {loading ? "Saving..." : "Save"}
             </Button>
           </div>
         </form>

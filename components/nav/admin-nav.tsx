@@ -3,17 +3,23 @@
 import { Button } from "@/components/ui/button"
 import { Shield, LogOut } from "lucide-react"
 import { useEffect, useState } from "react"
+import { supabase } from "@/lib/supabaseClient"
+import { useRouter } from "next/navigation"
 
 export function AdminNav() {
   const [email, setEmail] = useState<string | null>(null)
+  const router = useRouter()
 
   useEffect(() => {
     setEmail(localStorage.getItem("demo_user_email"))
   }, [])
 
-  function signOut() {
-    localStorage.removeItem("demo_user_email")
-    window.location.href = "/admin/login"
+  async function signOut() {
+    const { error } = await supabase().auth.signOut()
+    if (error) {
+      console.error("Sign out error:", error)
+    }
+    router.push("/admin/login")
   }
 
   return (

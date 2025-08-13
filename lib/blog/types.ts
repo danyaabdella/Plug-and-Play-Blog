@@ -1,4 +1,4 @@
-export type BlogCategory = "jobs" | "announcements" | "new-products" | "discounts"
+export type BlogCategory = "jobs" | "announcements" | "products" | "discounts"
 export type PostStatus = "draft" | "published"
 
 export interface BlogPost {
@@ -21,6 +21,6 @@ export interface BlogPost {
 export const BLOG_CATEGORIES: { value: BlogCategory; label: string }[] = [
   { value: "jobs", label: "Jobs" },
   { value: "announcements", label: "Announcements" },
-  { value: "new-products", label: "New Products" },
+  { value: "products", label: " Products" },
   { value: "discounts", label: "Discounts" },
 ]
